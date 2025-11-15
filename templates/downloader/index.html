@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTRA DOWNLOADER | Social Media Video Downloader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B5CF6',
+                        secondary: '#F59E0B',
+                        dark: '#1F2937',
+                        darker: '#111827'
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s linear infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'slide-down': 'slideDown 0.3s ease-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'modal-enter': 'modalEnter 0.4s ease-out',
+                        'modal-exit': 'modalExit 0.3s ease-in',
+                        'overlay-enter': 'overlayEnter 0.3s ease-out',
+                        'overlay-exit': 'overlayExit 0.3s ease-in'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(-20px); opacity: 0; }
+        }
+        
+        /* New Modal Animations */
+        @keyframes modalEnter {
+            from { 
+                transform: translateY(100%) scale(0.9);
+                opacity: 0;
+            }
+            to { 
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes modalExit {
+            from { 
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            to { 
+                transform: translateY(100%) scale(0.9);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes overlayEnter {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes overlayExit {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        
+        @keyframes fade-in {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .platform-card {
+            transition: all 0.3s ease;
+        }
+        
+        .platform-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .download-box {
+            transition: all 0.5s ease-in-out;
+        }
+        
+        .quality-option {
+            transition: all 0.2s ease;
+        }
+        
+        .quality-option:hover {
+            transform: scale(1.05);
+        }
+        
+        .glow {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+        
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Modal Animation Classes */
+        .modal-enter-active {
+            animation: modalEnter 0.4s ease-out forwards;
+        }
+        
+        .modal-exit-active {
+            animation: modalExit 0.3s ease-in forwards;
+        }
+        
+        .overlay-enter-active {
+            animation: overlayEnter 0.3s ease-out forwards;
+        }
+        
+        .overlay-exit-active {
+            animation: overlayExit 0.3s ease-in forwards;
+        }
+        
+        /* Smooth transitions for modal */
+        .modal-content {
+            transform-origin: bottom center;
+        }
+        
+        /* Prevent background scroll when modal is open */
+        body.modal-open {
+            overflow: hidden;
+        }
+        
+        .animate-fade-in {
+            animation: fade-in 0.3s ease-out forwards;
+        }
+        
+        /* Video Preview Styles */
+        #videoPreview .aspect-video {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #videoPreview img {
+            object-fit: cover;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-darker via-dark to-gray-900 min-h-screen text-white">
+    <!-- Desktop View -->
+    <div class="hidden md:block">
+        <!-- Header -->
+        <header class="bg-dark/50 backdrop-blur-lg border-b border-purple-500/20 py-4 px-8 sticky top-0 z-50">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-primary to-secondary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-bolt text-white"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                        ULTRA DOWNLOADER
+                    </h1>
+                </div>
+                <nav class="flex space-x-6">
+                    <a href="#" class="hover:text-secondary transition-colors">Home</a>
+                    <a href="#" class="hover:text-secondary transition-colors">Features</a>
+                    <a href="#" class="hover:text-secondary transition-colors">Support</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-8 py-12">
+            <!-- Platform Selection Grid -->
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Select Your Platform</h2>
+                <p class="text-gray-400 text-lg">Choose where you want to download content from</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-8 mb-16">
+                <!-- Facebook -->
+                <div class="platform-card bg-dark/50 backdrop-blur-lg rounded-2xl p-6 border border-blue-500/20 glow">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center">
+                            <i class="fab fa-facebook-f text-white text-xl"></i>
+                        </div>
+                        <span class="bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full text-sm">Video/Audio</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Facebook</h3>
+                    <p class="text-gray-400 mb-4">Download videos from Facebook posts, reels, and stories</p>
+                    <button onclick="selectPlatform('facebook')" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-xl font-semibold transition-all transform hover:scale-105">
+                        Select Facebook
+                    </button>
+                </div>
+
+                <!-- TikTok -->
+                <div class="platform-card bg-dark/50 backdrop-blur-lg rounded-2xl p-6 border border-pink-500/20 glow">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-pink-500 rounded-xl flex items-center justify-center">
+                            <i class="fab fa-tiktok text-white text-xl"></i>
+                        </div>
+                        <span class="bg-pink-500/20 text-pink-300 px-3 py-1 rounded-full text-sm">Video/Audio</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">TikTok</h3>
+                    <p class="text-gray-400 mb-4">Download TikTok videos without watermark</p>
+                    <button onclick="selectPlatform('tiktok')" class="w-full bg-pink-500 hover:bg-pink-600 text-white py-3 rounded-xl font-semibold transition-all transform hover:scale-105">
+                        Select TikTok
+                    </button>
+                </div>
+
+                <!-- Instagram -->
+                <div class="platform-card bg-dark/50 backdrop-blur-lg rounded-2xl p-6 border border-purple-500/20 glow">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                            <i class="fab fa-instagram text-white text-xl"></i>
+                        </div>
+                        <span class="bg-purple-500/20 text-purple-300 px-3 py-1 rounded-full text-sm">Video/Photo</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Instagram</h3>
+                    <p class="text-gray-400 mb-4">Download Instagram posts, reels, and stories</p>
+                    <button onclick="selectPlatform('instagram')" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white py-3 rounded-xl font-semibold transition-all transform hover:scale-105">
+                        Select Instagram
+                    </button>
+                </div>
+
+                <!-- Twitter -->
+                <div class="platform-card bg-dark/50 backdrop-blur-lg rounded-2xl p-6 border border-blue-400/20 glow">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-400 rounded-xl flex items-center justify-center">
+                            <i class="fab fa-twitter text-white text-xl"></i>
+                        </div>
+                        <span class="bg-blue-400/20 text-blue-300 px-3 py-1 rounded-full text-sm">Video/GIF</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Twitter</h3>
+                    <p class="text-gray-400 mb-4">Download videos from Twitter posts</p>
+                    <button onclick="selectPlatform('twitter')" class="w-full bg-blue-400 hover:bg-blue-500 text-white py-3 rounded-xl font-semibold transition-all transform hover:scale-105">
+                        Select Twitter
+                    </button>
+                </div>
+
+                <!-- Snapchat -->
+                <div class="platform-card bg-dark/50 backdrop-blur-lg rounded-2xl p-6 border border-yellow-400/20 glow">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-yellow-400 rounded-xl flex items-center justify-center">
+                            <i class="fab fa-snapchat-ghost text-white text-xl"></i>
+                        </div>
+                        <span class="bg-yellow-400/20 text-yellow-300 px-3 py-1 rounded-full text-sm">Stories/Spotlight</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Snapchat</h3>
+                    <p class="text-gray-400 mb-4">Download Snapchat stories and spotlight videos</p>
+                    <button onclick="selectPlatform('snapchat')" class="w-full bg-yellow-400 hover:bg-yellow-500 text-white py-3 rounded-xl font-semibold transition-all transform hover:scale-105">
+                        Select Snapchat
+                    </button>
+                </div>
+
+                <!-- YouTube -->
+                <div class="platform-card bg-dark/50 backdrop-blur-lg rounded-2xl p-6 border border-red-500/20 glow">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-500 rounded-xl flex items-center justify-center">
+                            <i class="fab fa-youtube text-white text-xl"></i>
+                        </div>
+                        <span class="bg-red-500/20 text-red-300 px-3 py-1 rounded-full text-sm">Video/Audio</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">YouTube</h3>
+                    <p class="text-gray-400 mb-4">Download YouTube videos in any format</p>
+                    <button onclick="selectPlatform('youtube')" class="w-full bg-red-500 hover:bg-red-600 text-white py-3 rounded-xl font-semibold transition-all transform hover:scale-105">
+                        Select YouTube
+                    </button>
+                </div>
+            </div>
+
+            <!-- Download Interface -->
+            <div id="downloadInterface" class="download-box bg-dark/50 backdrop-blur-lg rounded-2xl p-8 border border-primary/20 glow">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 id="platformTitle" class="text-2xl font-bold">Select a platform to start downloading</h2>
+                </div>
+
+                <!-- URL Input -->
+                <div class="mb-6">
+                    <label class="block text-gray-300 mb-3">Paste your URL here:</label>
+                    <div class="flex space-x-4">
+                        <input type="text" id="videoUrl" placeholder="https://www.example.com/video..." 
+                               class="flex-1 bg-darker border border-gray-600 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors">
+                        <button onclick="generateOptions()" class="bg-primary hover:bg-purple-600 text-white px-8 rounded-xl font-semibold transition-all transform hover:scale-105">
+                            <i class="fas fa-bolt mr-2"></i>Generate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quality Options -->
+                <div id="qualityOptions" class="hidden">
+                    <h3 class="text-xl font-bold mb-4">Available Qualities</h3>
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <!-- Quality options will be dynamically inserted here -->
+                    </div>
+                </div>
+
+                <!-- Preview -->
+                <div id="videoPreview" class="hidden mb-6">
+                    <h3 class="text-xl font-bold mb-4">Preview</h3>
+                    <div class="bg-darker rounded-xl p-4">
+                        <div class="aspect-video bg-gray-700 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-play-circle text-4xl text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download Button -->
+                <button id="downloadBtn" class="hidden w-full bg-gradient-to-r from-primary to-secondary hover:from-purple-600 hover:to-yellow-600 text-white py-4 rounded-xl font-bold text-lg transition-all transform hover:scale-105 animate-pulse-slow">
+                    <i class="fas fa-download mr-2"></i>Download Now
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile View -->
+    <div class="block md:hidden">
+        <!-- Mobile Header -->
+        <header class="bg-dark/80 backdrop-blur-lg border-b border-purple-500/20 py-4 px-4 sticky top-0 z-50">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-r from-primary to-secondary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-bolt text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-lg font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                        ULTRA DOWNLOADER
+                    </h1>
+                </div>
+                <button onclick="toggleMobileMenu()" class="text-gray-400 p-2">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Mobile Dropdown Menu -->
+            <div id="mobileMenu" class="hidden absolute top-full left-0 right-0 bg-dark/95 backdrop-blur-lg border-b border-purple-500/20 py-4 px-4 animate-slide-down">
+                <nav class="flex flex-col space-y-4">
+                    <a href="#" class="hover:text-secondary transition-colors py-2 border-b border-gray-700">Home</a>
+                    <a href="#" class="hover:text-secondary transition-colors py-2 border-b border-gray-700">Features</a>
+                    <a href="#" class="hover:text-secondary transition-colors py-2 border-b border-gray-700">Support</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Mobile Main Content -->
+        <main class="px-4 py-6">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold mb-2">Select Platform</h2>
+                <p class="text-gray-400 text-sm">Tap to choose where to download from</p>
+            </div>
+
+            <!-- Mobile Platform Grid -->
+            <div class="space-y-4 mb-8">
+                <!-- Facebook Mobile -->
+                <div class="platform-card bg-dark/50 backdrop-blur-lg rounded-2xl p-4 border border-blue-500/20 active:scale-95 transition-transform" onclick="openMobileModal('facebook')">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
+                            <i class="fab fa-facebook-f text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold">Facebook</h3>
+                            <p class="text-gray-400 text-xs">Videos & Audio</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- TikTok Mobile -->
+                <div class="platform-card bg-dark/50 backdrop-blur-lg rounded-2xl p-4 border border-pink-500/20 active:scale-95 transition-transform" onclick="openMobileModal('tiktok')">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 bg-pink-500 rounded-xl flex items-center justify-center">
+                            <i class="fab fa-tiktok text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold">TikTok</h3>
+                            <p class="text-gray-400 text-xs">Without Watermark</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Instagram Mobile -->
+                <div class="platform-card bg-dark/50 backdrop-blur-lg rounded-2xl p-4 border border-purple-500/20 active:scale-95 transition-transform" onclick="openMobileModal('instagram')">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                            <i class="fab fa-instagram text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold">Instagram</h3>
+                            <p class="text-gray-400 text-xs">Posts & Reels</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Twitter Mobile -->
+                <div class="platform-card bg-dark/50 backdrop-blur-lg rounded-2xl p-4 border border-blue-400/20 active:scale-95 transition-transform" onclick="openMobileModal('twitter')">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 bg-blue-400 rounded-xl flex items-center justify-center">
+                            <i class="fab fa-twitter text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold">Twitter</h3>
+                            <p class="text-gray-400 text-xs">Videos & GIFs</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- Snapchat Mobile -->
+                <div class="platform-card bg-dark/50 backdrop-blur-lg rounded-2xl p-4 border border-yellow-400/20 active:scale-95 transition-transform" onclick="openMobileModal('snapchat')">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 bg-yellow-400 rounded-xl flex items-center justify-center">
+                            <i class="fab fa-snapchat-ghost text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold">Snapchat</h3>
+                            <p class="text-gray-400 text-xs">Stories & Spotlight</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- YouTube Mobile -->
+                <div class="platform-card bg-dark/50 backdrop-blur-lg rounded-2xl p-4 border border-red-500/20 active:scale-95 transition-transform" onclick="openMobileModal('youtube')">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center">
+                            <i class="fab fa-youtube text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold">YouTube</h3>
+                            <p class="text-gray-400 text-xs">Any Format</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Modal -->
+    <div id="mobileModal" class="fixed inset-0 z-50 hidden">
+        <!-- Remove the onclick from overlay to prevent closing when clicking outside -->
+        <div id="modalOverlay" class="modal-overlay absolute inset-0"></div>
+        <div id="modalContent" class="absolute bottom-0 left-0 right-0 bg-darker rounded-t-3xl border-t border-primary/20 p-6 modal-content">
+            <div class="flex items-center justify-between mb-6">
+                <h2 id="mobilePlatformTitle" class="text-xl font-bold"></h2>
+                <button onclick="closeMobileModal()" class="text-gray-400 p-2">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Mobile URL Input -->
+            <div class="mb-4">
+                <label class="block text-gray-300 mb-2 text-sm">Paste your URL:</label>
+                <input type="text" id="mobileVideoUrl" placeholder="https://www.example.com/video..." 
+                       class="w-full bg-dark border border-gray-600 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-primary mb-4">
+                
+                <button onclick="generateMobileOptions()" class="w-full bg-primary hover:bg-purple-600 text-white py-3 rounded-xl font-semibold transition-all active:scale-95">
+                    <i class="fas fa-bolt mr-2"></i>Generate Options
+                </button>
+            </div>
+
+            <!-- Mobile Quality Options -->
+            <div id="mobileQualityOptions" class="hidden">
+                <h3 class="font-bold mb-3 text-gray-300">Available Qualities</h3>
+                <div class="space-y-2 mb-4">
+                    <!-- Mobile quality options will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- Mobile Download Button -->
+            <button id="mobileDownloadBtn" class="hidden w-full bg-gradient-to-r from-primary to-secondary text-white py-3 rounded-xl font-bold transition-all active:scale-95 mb-4">
+                <i class="fas fa-download mr-2"></i>Download Now
+            </button>
+
+            <button onclick="closeMobileModal()" class="w-full bg-gray-600 hover:bg-gray-700 text-white py-3 rounded-xl font-semibold transition-all active:scale-95">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-xl">
+        <div class="flex flex-col items-center space-y-6 text-center animate-fade-in">
+            <div class="w-16 h-16 border-4 border-t-transparent border-primary rounded-full animate-spin"></div>
+            <div>
+                <h2 id="loadingText" class="text-xl font-semibold text-white">Fetching formats...</h2>
+                <p class="text-gray-400 text-sm mt-2">Please wait, this may take a few seconds</p>
+            </div>
+        </div>
+    </div>
+
+       <script>
+        // Platform data with colors and icons
+        const platforms = {
+            facebook: { name: 'Facebook', color: 'blue', icon: 'facebook-f' },
+            tiktok: { name: 'TikTok', color: 'pink', icon: 'tiktok' },
+            instagram: { name: 'Instagram', color: 'purple', icon: 'instagram' },
+            twitter: { name: 'Twitter', color: 'blue', icon: 'twitter' },
+            snapchat: { name: 'Snapchat', color: 'yellow', icon: 'snapchat-ghost' },
+            youtube: { name: 'YouTube', color: 'red', icon: 'youtube' }
+        };
+
+        // Desktop functions
+        function selectPlatform(platform) {
+            const platformData = platforms[platform];
+            document.getElementById('platformTitle').textContent = `Download from ${platformData.name}`;
+            
+            // Scroll to download interface
+            document.getElementById('downloadInterface').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+            
+            // Reset previous options
+            resetOptions();
+        }
+
+        async function generateOptions() {
+            const url = document.getElementById('videoUrl').value.trim();
+            if (!url) {
+                alert('Please enter a valid URL');
+                return;
+            }
+
+            // Show loading state
+            showLoading("Fetching available formats...");
+
+            try {
+                const response = await fetch(`/api/get-options/?url=${encodeURIComponent(url)}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    alert(`Error: ${data.error}`);
+                    hideLoading();
+                    return;
+                }
+
+                // Update platform title with video title
+                document.getElementById('platformTitle').textContent = data.title || 'Available Download Options';
+                
+                const qualityGrid = document.querySelector('#qualityOptions .grid');
+                qualityGrid.innerHTML = '';
+
+                // Process each format with audio detection
+                data.formats.forEach((format) => {
+                    const div = document.createElement('div');
+                    div.className = 'quality-option bg-darker border border-gray-500/30 rounded-xl p-4 text-center cursor-pointer hover:bg-gray-500/10 hover:border-primary transition-all';
+                    
+                    // Calculate file size in MB
+                    const fileSizeMB = format.filesize ? (format.filesize / 1024 / 1024).toFixed(2) : 'Unknown';
+                    
+                    // Determine format type and styling
+                    let qualityColor = 'green-400';
+                    let formatBadge = '';
+                    let warningText = '';
+                    
+                    if (format.format_type === "Video Only" || (!format.has_audio && format.has_video)) {
+                        qualityColor = 'blue-400';
+                        formatBadge = '<span class="bg-blue-500/20 text-blue-300 px-2 py-1 rounded-full text-xs ml-2">No Audio</span>';
+                        warningText = '<div class="text-red-400 text-xs mt-1">⚠️ No audio - video only</div>';
+                    } else if (format.format_type === "Audio Only" || (!format.has_video && format.has_audio)) {
+                        qualityColor = 'yellow-400';
+                        formatBadge = '<span class="bg-yellow-500/20 text-yellow-300 px-2 py-1 rounded-full text-xs ml-2">Audio Only</span>';
+                    } else {
+                        formatBadge = '<span class="bg-green-500/20 text-green-300 px-2 py-1 rounded-full text-xs ml-2">Complete</span>';
+                    }
+                    
+                    div.innerHTML = `
+                        <div class="flex items-center justify-center mb-2">
+                            <div class="text-${qualityColor} font-bold">${format.resolution || 'Unknown Quality'}</div>
+                            ${formatBadge}
+                        </div>
+                        <div class="text-gray-400 text-sm mb-2">${format.format_note || format.ext || 'N/A'}</div>
+                        <div class="text-gray-500 text-xs">${fileSizeMB} MB • ${format.ext || 'Unknown'}</div>
+                        ${warningText}
+                    `;
+                    
+                    div.onclick = () => {
+                        showLoading("Preparing download...");
+                        
+                        // If format has no audio, warn the user
+                        if (!format.has_audio && format.has_video) {
+                            if (!confirm('⚠️ WARNING: This format has NO AUDIO!\n\nYou will download video only without sound.\n\nDo you want to continue?')) {
+                                hideLoading();
+                                return;
+                            }
+                        }
+                        
+                        // Use the download_url from backend
+                        window.open(format.download_url, '_blank');
+                        setTimeout(hideLoading, 1000);
+                    };
+                    
+                    qualityGrid.appendChild(div);
+                });
+
+                // Show the quality options section
+                document.getElementById('qualityOptions').classList.remove('hidden');
+                
+                // Show video preview if thumbnail exists
+                if (data.thumbnail) {
+                    document.getElementById('videoPreview').classList.remove('hidden');
+                    document.querySelector('#videoPreview .aspect-video').innerHTML = `
+                        <img src="${data.thumbnail}" class="rounded-lg w-full h-full object-cover" alt="Video preview">
+                        <div class="absolute inset-0 bg-black/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-play-circle text-4xl text-white/80"></i>
+                        </div>
+                    `;
+                }
+
+                // Show download button
+                document.getElementById('downloadBtn').classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error fetching data from server: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function resetOptions() {
+            document.getElementById('qualityOptions').classList.add('hidden');
+            document.getElementById('videoPreview').classList.add('hidden');
+            document.getElementById('downloadBtn').classList.add('hidden');
+            document.getElementById('videoUrl').value = '';
+        }
+
+        // Mobile functions
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+            menu.classList.toggle('animate-slide-down');
+        }
+
+        function openMobileModal(platform) {
+            const platformData = platforms[platform];
+            document.getElementById('mobilePlatformTitle').textContent = `Download from ${platformData.name}`;
+            
+            const modal = document.getElementById('mobileModal');
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            
+            // Show modal
+            modal.classList.remove('hidden');
+            
+            // Prevent background scroll
+            document.body.classList.add('modal-open');
+            
+            // Reset any previous animations
+            overlay.classList.remove('overlay-exit-active');
+            content.classList.remove('modal-exit-active');
+            
+            // Add enter animations
+            setTimeout(() => {
+                overlay.classList.add('overlay-enter-active');
+                content.classList.add('modal-enter-active');
+            }, 10);
+            
+            resetMobileOptions();
+        }
+
+        function closeMobileModal() {
+            const modal = document.getElementById('mobileModal');
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            
+            // Remove enter animations and add exit animations
+            overlay.classList.remove('overlay-enter-active');
+            content.classList.remove('modal-enter-active');
+            
+            overlay.classList.add('overlay-exit-active');
+            content.classList.add('modal-exit-active');
+            
+            // Allow background scroll again
+            document.body.classList.remove('modal-open');
+            
+            // Hide modal after animation completes
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                overlay.classList.remove('overlay-exit-active');
+                content.classList.remove('modal-exit-active');
+                resetMobileOptions();
+            }, 300); // Match the duration of modal-exit animation
+        }
+
+        async function generateMobileOptions() {
+            const url = document.getElementById('mobileVideoUrl').value.trim();
+            if (!url) {
+                alert('Please enter a valid URL');
+                return;
+            }
+
+            // Show loading state
+            showLoading("Fetching available formats...");
+
+            try {
+                const response = await fetch(`/api/get-options/?url=${encodeURIComponent(url)}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    alert(`Error: ${data.error}`);
+                    hideLoading();
+                    return;
+                }
+
+                // Update mobile platform title with video title
+                document.getElementById('mobilePlatformTitle').textContent = data.title || 'Download Options';
+                
+                const mobileQualityContainer = document.getElementById('mobileQualityOptions').querySelector('.space-y-2');
+                mobileQualityContainer.innerHTML = '';
+
+                // Process each format for mobile with audio detection
+                data.formats.forEach((format) => {
+                    const div = document.createElement('div');
+                    div.className = 'quality-option bg-dark border border-gray-700 rounded-xl p-3 text-center active:scale-95 transition-all';
+                    
+                    // Calculate file size in MB
+                    const fileSizeMB = format.filesize ? (format.filesize / 1024 / 1024).toFixed(2) : 'Unknown';
+                    
+                    // Determine format type and styling for mobile
+                    let qualityColor = 'green-400';
+                    let formatBadge = '';
+                    let warningText = '';
+                    
+                    if (format.format_type === "Video Only" || (!format.has_audio && format.has_video)) {
+                        qualityColor = 'blue-400';
+                        formatBadge = '<span class="bg-blue-500/20 text-blue-300 px-1 py-0.5 rounded-full text-xs ml-1">No Audio</span>';
+                        warningText = '<div class="text-red-400 text-xs mt-1">⚠️ No audio</div>';
+                    } else if (format.format_type === "Audio Only" || (!format.has_video && format.has_audio)) {
+                        qualityColor = 'yellow-400';
+                        formatBadge = '<span class="bg-yellow-500/20 text-yellow-300 px-1 py-0.5 rounded-full text-xs ml-1">Audio Only</span>';
+                    } else {
+                        formatBadge = '<span class="bg-green-500/20 text-green-300 px-1 py-0.5 rounded-full text-xs ml-1">Complete</span>';
+                    }
+                    
+                    div.innerHTML = `
+                        <div class="flex items-center justify-center mb-1">
+                            <div class="text-${qualityColor} font-bold text-sm">${format.resolution || 'Unknown'}</div>
+                            ${formatBadge}
+                        </div>
+                        <div class="text-gray-400 text-xs mb-1">${format.format_note || format.ext || 'N/A'}</div>
+                        <div class="text-gray-500 text-xs">${fileSizeMB} MB • ${format.ext || 'Unknown'}</div>
+                        ${warningText}
+                    `;
+                    
+                    div.onclick = () => {
+                        showLoading("Preparing download...");
+                        
+                        // If format has no audio, warn the user
+                        if (!format.has_audio && format.has_video) {
+                            if (!confirm('⚠️ WARNING: This format has NO AUDIO!\n\nYou will download video only without sound.\n\nDo you want to continue?')) {
+                                hideLoading();
+                                return;
+                            }
+                        }
+                        
+                        // Use the download_url from backend
+                        window.open(format.download_url, '_blank');
+                        setTimeout(hideLoading, 1000);
+                    };
+                    
+                    mobileQualityContainer.appendChild(div);
+                });
+
+                // Show mobile quality options and download button
+                document.getElementById('mobileQualityOptions').classList.remove('hidden');
+                document.getElementById('mobileDownloadBtn').classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error fetching data from server: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function resetMobileOptions() {
+            document.getElementById('mobileQualityOptions').classList.add('hidden');
+            document.getElementById('mobileDownloadBtn').classList.add('hidden');
+            document.getElementById('mobileVideoUrl').value = '';
+        }
+
+        // Loading functions
+        function showLoading(message = "Loading...") {
+            const overlay = document.getElementById('loadingOverlay');
+            const text = document.getElementById('loadingText');
+            text.textContent = message;
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function hideLoading() {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const menuButton = document.querySelector('button[onclick="toggleMobileMenu()"]');
+            
+            if (mobileMenu && !mobileMenu.contains(event.target) && menuButton && !menuButton.contains(event.target)) {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+
+        // Prevent modal from closing when clicking inside modal content
+        document.addEventListener('click', function(event) {
+            const modalContent = document.getElementById('modalContent');
+            const modal = document.getElementById('mobileModal');
+            
+            if (modalContent && modalContent.contains(event.target)) {
+                // Click was inside modal content, do nothing
+                event.stopPropagation();
+            }
+        });
+
+        // Add CSS for better format display
+        const style = document.createElement('style');
+        style.textContent = `
+            .quality-option {
+                position: relative;
+            }
+            .quality-option:hover {
+                transform: translateY(-2px);
+            }
+            .format-badge {
+                font-size: 0.7rem;
+                padding: 2px 6px;
+                border-radius: 10px;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
