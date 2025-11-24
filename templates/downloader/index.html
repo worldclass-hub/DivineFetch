@@ -298,14 +298,6 @@
                     </div>
                 </div>
 
-                <!-- Quality Options -->
-                <div id="qualityOptions" class="hidden">
-                    <h3 class="text-xl font-bold mb-4">Available Qualities</h3>
-                    <div class="grid grid-cols-2 gap-4 mb-6">
-                        <!-- Quality options will be dynamically inserted here -->
-                    </div>
-                </div>
-
                 <!-- Preview -->
                 <div id="videoPreview" class="hidden mb-6">
                     <h3 class="text-xl font-bold mb-4">Preview</h3>
@@ -316,10 +308,13 @@
                     </div>
                 </div>
 
-                <!-- Download Button -->
-                <button id="downloadBtn" class="hidden w-full bg-gradient-to-r from-primary to-secondary hover:from-purple-600 hover:to-yellow-600 text-white py-4 rounded-xl font-bold text-lg transition-all transform hover:scale-105 animate-pulse-slow">
-                    <i class="fas fa-download mr-2"></i>Download Now
-                </button>
+                <!-- Quality Options -->
+                <div id="qualityOptions" class="hidden">
+                    <h3 class="text-xl font-bold mb-4">Available Qualities</h3>
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <!-- Quality options will be dynamically inserted here -->
+                    </div>
+                </div>
             </div>
         </main>
     </div>
@@ -471,6 +466,16 @@
                 </button>
             </div>
 
+            <!-- Mobile Preview -->
+            <div id="mobileVideoPreview" class="hidden mb-4">
+                <h3 class="font-bold mb-3 text-gray-300">Preview</h3>
+                <div class="bg-dark rounded-xl p-3">
+                    <div class="aspect-video bg-gray-700 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-play-circle text-3xl text-primary"></i>
+                    </div>
+                </div>
+            </div>
+
             <!-- Mobile Quality Options -->
             <div id="mobileQualityOptions" class="hidden">
                 <h3 class="font-bold mb-3 text-gray-300">Available Qualities</h3>
@@ -478,11 +483,6 @@
                     <!-- Mobile quality options will be dynamically inserted here -->
                 </div>
             </div>
-
-            <!-- Mobile Download Button -->
-            <button id="mobileDownloadBtn" class="hidden w-full bg-gradient-to-r from-primary to-secondary text-white py-3 rounded-xl font-bold transition-all active:scale-95 mb-4">
-                <i class="fas fa-download mr-2"></i>Download Now
-            </button>
 
             <button onclick="closeMobileModal()" class="w-full bg-gray-600 hover:bg-gray-700 text-white py-3 rounded-xl font-semibold transition-all active:scale-95">
                 Close
@@ -501,7 +501,7 @@
         </div>
     </div>
 
-       <script>
+    <script>
         // Platform data with colors and icons
         const platforms = {
             facebook: { name: 'Facebook', color: 'blue', icon: 'facebook-f' },
@@ -550,6 +550,17 @@
                 // Update platform title with video title
                 document.getElementById('platformTitle').textContent = data.title || 'Available Download Options';
                 
+                // Show video preview if thumbnail exists (BEFORE quality options)
+                if (data.thumbnail) {
+                    document.getElementById('videoPreview').classList.remove('hidden');
+                    document.querySelector('#videoPreview .aspect-video').innerHTML = `
+                        <img src="${data.thumbnail}" class="rounded-lg w-full h-full object-cover" alt="Video preview">
+                        <div class="absolute inset-0 bg-black/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-play-circle text-4xl text-white/80"></i>
+                        </div>
+                    `;
+                }
+
                 const qualityGrid = document.querySelector('#qualityOptions .grid');
                 qualityGrid.innerHTML = '';
 
@@ -558,8 +569,8 @@
                     const div = document.createElement('div');
                     div.className = 'quality-option bg-darker border border-gray-500/30 rounded-xl p-4 text-center cursor-pointer hover:bg-gray-500/10 hover:border-primary transition-all';
                     
-                    // Calculate file size in MB
-                    const fileSizeMB = format.filesize ? (format.filesize / 1024 / 1024).toFixed(2) : 'Unknown';
+                    // Use filesize_mb from backend (already calculated)
+                    const fileSizeMB = format.filesize_mb || 'Unknown';
                     
                     // Determine format type and styling
                     let qualityColor = 'green-400';
@@ -608,20 +619,6 @@
 
                 // Show the quality options section
                 document.getElementById('qualityOptions').classList.remove('hidden');
-                
-                // Show video preview if thumbnail exists
-                if (data.thumbnail) {
-                    document.getElementById('videoPreview').classList.remove('hidden');
-                    document.querySelector('#videoPreview .aspect-video').innerHTML = `
-                        <img src="${data.thumbnail}" class="rounded-lg w-full h-full object-cover" alt="Video preview">
-                        <div class="absolute inset-0 bg-black/20 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-play-circle text-4xl text-white/80"></i>
-                        </div>
-                    `;
-                }
-
-                // Show download button
-                document.getElementById('downloadBtn').classList.remove('hidden');
 
             } catch (error) {
                 console.error('Error:', error);
@@ -634,7 +631,6 @@
         function resetOptions() {
             document.getElementById('qualityOptions').classList.add('hidden');
             document.getElementById('videoPreview').classList.add('hidden');
-            document.getElementById('downloadBtn').classList.add('hidden');
             document.getElementById('videoUrl').value = '';
         }
 
@@ -719,6 +715,17 @@
                 // Update mobile platform title with video title
                 document.getElementById('mobilePlatformTitle').textContent = data.title || 'Download Options';
                 
+                // Show mobile video preview if thumbnail exists (BEFORE quality options)
+                if (data.thumbnail) {
+                    document.getElementById('mobileVideoPreview').classList.remove('hidden');
+                    document.querySelector('#mobileVideoPreview .aspect-video').innerHTML = `
+                        <img src="${data.thumbnail}" class="rounded-lg w-full h-full object-cover" alt="Video preview">
+                        <div class="absolute inset-0 bg-black/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-play-circle text-3xl text-white/80"></i>
+                        </div>
+                    `;
+                }
+
                 const mobileQualityContainer = document.getElementById('mobileQualityOptions').querySelector('.space-y-2');
                 mobileQualityContainer.innerHTML = '';
 
@@ -727,8 +734,8 @@
                     const div = document.createElement('div');
                     div.className = 'quality-option bg-dark border border-gray-700 rounded-xl p-3 text-center active:scale-95 transition-all';
                     
-                    // Calculate file size in MB
-                    const fileSizeMB = format.filesize ? (format.filesize / 1024 / 1024).toFixed(2) : 'Unknown';
+                    // Use filesize_mb from backend (already calculated)
+                    const fileSizeMB = format.filesize_mb || 'Unknown';
                     
                     // Determine format type and styling for mobile
                     let qualityColor = 'green-400';
@@ -775,9 +782,8 @@
                     mobileQualityContainer.appendChild(div);
                 });
 
-                // Show mobile quality options and download button
+                // Show mobile quality options
                 document.getElementById('mobileQualityOptions').classList.remove('hidden');
-                document.getElementById('mobileDownloadBtn').classList.remove('hidden');
 
             } catch (error) {
                 console.error('Error:', error);
@@ -789,7 +795,7 @@
 
         function resetMobileOptions() {
             document.getElementById('mobileQualityOptions').classList.add('hidden');
-            document.getElementById('mobileDownloadBtn').classList.add('hidden');
+            document.getElementById('mobileVideoPreview').classList.add('hidden');
             document.getElementById('mobileVideoUrl').value = '';
         }
 
